@@ -1,0 +1,26 @@
+includes:
+	- phpstan.dist.neon
+
+parameters:
+    level: 8
+    editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
+    checkUninitializedProperties: true
+    cognitive_complexity:
+        class: 50
+        function: 8
+        dependency_tree: 150
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+    ignoreErrors:
+        -
+            message: '#^Call to function method_exists\(\) with ''Symfony\\\\Component\\\\Dotenv\\\\Dotenv'' and ''bootEnv'' will always evaluate to true\.$#'
+            identifier: function.alreadyNarrowedType
+            count: 1
+            path: tests/bootstrap.php
+
+
+services:
+    -
+        class: App\Dev\StrictTypesRule
+        tags:
+            - phpstan.rules.rule

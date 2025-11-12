@@ -1,0 +1,113 @@
+<div class="overflow-x-auto shadow-md sm:rounded-lg">
+    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+        <thead class="text-xs bg-gray-100 text-gray-700 uppercase dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+                <th scope="col" class="px-6 py-3{% if pagination.isSorted('c.id') %} sorted {% endif %}">
+                    <div class="flex items-center">
+                        {{ knp_pagination_sortable(pagination, '#', 'c.id') }}
+                    </div>
+                </th>
+                <th scope="col" class="px-6 py-3{% if pagination.isSorted('c.frontContent') %} sorted {% endif %}">
+                    <div class="flex items-center">
+                        {{ knp_pagination_sortable(pagination, 'FRONT', 'c.frontContent') }}
+                    </div>
+                </th>
+                <th scope="col" class="px-6 py-3{% if pagination.isSorted('c.backContent') %} sorted {% endif %}">
+                    <div class="flex items-center">
+                        {{ knp_pagination_sortable(pagination, 'BACK', 'c.backContent') }}
+                    </div>
+                </th>
+                <th scope="col" class="px-6 py-3{% if pagination.isSorted('c.createdAt') %} sorted {% endif %}">
+                    <div class="flex items-center">
+                        {{ knp_pagination_sortable(pagination, 'CREATED', 'c.createdAt') }}
+                    </div>
+                </th>
+                <th scope="col" class="px-6 py-3{% if pagination.isSorted('sm2.previousReviewDate') %} sorted {% endif %}">
+                    <div class="flex items-center">
+                        {{ knp_pagination_sortable(pagination, 'LAST', 'sm2.previousReviewDate') }}
+                    </div>
+                </th>
+                <th scope="col" class="px-6 py-3{% if pagination.isSorted('sm2.nextReviewDate') %} sorted {% endif %}">
+                    <div class="flex items-center">
+                        {{ knp_pagination_sortable(pagination, 'NEXT', 'sm2.nextReviewDate') }}
+                    </div>
+                </th>
+                <th scope="col" class="px-6 py-3">
+                    <div class="flex items-center">
+                        Actions
+                    </div>
+                </th>
+            </tr>
+        </thead>
+        {% for card in pagination %}
+            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
+                <td class="ps-5">
+                    {% if card.reference is not empty %}
+                        <a href="{{ card.reference }}" target="_blank">
+                            {{ card.id }}
+                        </a>
+                    {% else %}
+                        {{ card.id }}
+                    {% endif %}
+                </td>
+                <td class="ps-5">{{ card.frontContent|u.truncate(50, '...')|raw }}</td>
+                <td class="ps-5">{{ card.backContent|u.truncate(50, '...')|raw }}</td>
+                <td class="ps-5">{{ card.createdAt|ago }}</td>
+                <td class="ps-5">{{ card.sm2State.previousReviewDate ? card.sm2State.previousReviewDate|ago : '-' }}</td>
+                <td class="ps-5">{{ card.sm2State.nextReviewDate ? card.sm2State.nextReviewDate|ago : '-' }}</td>
+                <td>
+                    <button id="dropdownMenuIconButton{{ card.id }}" data-dropdown-toggle="dropdownDots{{ card.id }}" class="inline-flex items-center p-2 text-sm font-medium text-center text-gray-900 bg-white rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none dark:text-white focus:ring-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-600" type="button">
+                        <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 3">
+                            <path d="M2 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6.041 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM14 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/>
+                        </svg>
+                    </button>
+                    <div id="dropdownDots{{ card.id }}" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow-sm w-44 dark:bg-gray-700 dark:divide-gray-600">
+                        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownMenuIconButton{{ card.id }}">
+                            <li>
+                                <span class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+                                    {% include 'card/_starCardButton.html.twig' with {displayName: true} %}
+                                </span>
+                            </li>
+                            <li>
+                                <a href="{{ path('app_card_edit', { deck: card.deck.id, card: card.id }) }}" class="block flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+                                    <svg class="w-6 h-6 text-gray-800 dark:text-white mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                                        <path fill-rule="evenodd" d="M11.32 6.176H5c-1.105 0-2 .949-2 2.118v10.588C3 20.052 3.895 21 5 21h11c1.105 0 2-.948 2-2.118v-7.75l-3.914 4.144A2.46 2.46 0 0 1 12.81 16l-2.681.568c-1.75.37-3.292-1.263-2.942-3.115l.536-2.839c.097-.512.335-.983.684-1.352l2.914-3.086Z" clip-rule="evenodd"/>
+                                        <path fill-rule="evenodd" d="M19.846 4.318a2.148 2.148 0 0 0-.437-.692 2.014 2.014 0 0 0-.654-.463 1.92 1.92 0 0 0-1.544 0 2.014 2.014 0 0 0-.654.463l-.546.578 2.852 3.02.546-.579a2.14 2.14 0 0 0 .437-.692 2.244 2.244 0 0 0 0-1.635ZM17.45 8.721 14.597 5.7 9.82 10.76a.54.54 0 0 0-.137.27l-.536 2.84c-.07.37.239.696.588.622l2.682-.567a.492.492 0 0 0 .255-.145l4.778-5.06Z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span>Edit</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <div class="py-2">
+                            <div>
+                                <span class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white">
+                                   {% include 'card/_delete.html.twig' with {displayName: true} %}
+                                </span>
+
+                            </div>
+                            <div>
+                                <span class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white">
+                                    {% include 'card/_archiveCardButton.html.twig' with {displayName: true} %}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white">
+                                    <button class="btn btn-secondary me-2"
+                                            data-controller="clipboard"
+                                            data-clipboard-url-value="{{ url('app_card_edit', { deck: card.deck.id, card: card.id }) }}"
+                                            data-action="clipboard#copy">
+                                            <i class="bi bi-link-45deg"></i>Clipboard
+                                    </button>
+
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+    <div class="bg-gray-100 p-2 flex justify-end">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+</div>

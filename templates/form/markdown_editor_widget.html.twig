@@ -1,0 +1,107 @@
+{% block markdown_editor_widget %}
+
+    <div class="card p-5" {{ stimulus_controller('markdown-editor') }}>
+        <div class="flex justify-between">
+            <h2 class="">
+                {% if label is not same as(false) %}
+                    {{ form_label(form, label, {label_attr: label_attr}) }}
+                {% else %}
+                    Markdown Editor
+                {% endif %}
+            </h2>
+            <button type="button" class="md:hidden" {{ stimulus_action('markdown-editor', 'toggleView') }}>
+                <!-- Preview icon - shown when editor is visible (to show preview) -->
+                <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" {{ stimulus_target('markdown-editor', 'previewIcon') }}>
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                </svg>
+
+                <svg class="w-6 h-6 text-gray-800 dark:text-white hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" {{ stimulus_target('markdown-editor', 'editIcon') }}>
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 15 7-7 7 7"/>
+                </svg>
+            </button>
+        </div>
+        {{ form_errors(form) }}
+
+        <div class="flex mb-2 gap-1 flex-wrap" role="toolbar">
+            <div class="inline-flex rounded-md shadow-xs" role="group">
+                <button type="button" {{ stimulus_action('markdown-editor', 'bold') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5h4.5a3.5 3.5 0 1 1 0 7H8m0-7v7m0-7H6m2 7h6.5a3.5 3.5 0 1 1 0 7H8m0-7v7m0 0H6"/>
+                    </svg>
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'italic') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border-t border-b border-gray-200 hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8.874 19 6.143-14M6 19h6.33m-.66-14H18"/>
+                    </svg>
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'h1') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border-t border-b border-gray-200 hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <g id="Edit / Heading_H1">
+                            <path id="Vector" d="M16 10L19 9L19 19M3 5V12M3 12V19M3 12H11M11 5V12M11 12V19" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                    </svg>
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'h2') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <g id="Edit / Heading_H2">
+                            <path id="Vector" d="M15 12.5V12C15 10.3431 16.3431 9 18 9H18.1716C19.7337 9 20.9996 10.2665 20.9996 11.8286C20.9996 12.5788 20.702 13.2982 20.1716 13.8286L15 19.0002L21 19M3 5V12M3 12V19M3 12H11M11 5V12M11 12V19" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="inline-flex rounded-md shadow-xs" role="group">
+                <button type="button" {{ stimulus_action('markdown-editor', 'ul') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M9 8h10M9 12h10M9 16h10M4.99 8H5m-.02 4h.01m0 4H5"/>
+                    </svg>
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'ol') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6h8m-8 6h8m-8 6h8M4 16a2 2 0 1 1 3.321 1.5L4 20h5M4 5l2-1v6m-2 0h4"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="inline-flex rounded-md shadow-xs" role="group">
+                <button type="button" {{ stimulus_action('markdown-editor', 'code') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 8-4 4 4 4m8 0 4-4-4-4m-2-3-4 14"/>
+                    </svg>
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'link') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border-t border-b border-gray-200 hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.213 9.787a3.391 3.391 0 0 0-4.795 0l-3.425 3.426a3.39 3.39 0 0 0 4.795 4.794l.321-.304m-.321-4.49a3.39 3.39 0 0 0 4.795 0l3.424-3.426a3.39 3.39 0 0 0-4.794-4.795l-1.028.961"/>
+                    </svg>
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'image') }} class="px-2 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M16 18H8l2.5-6 2 4 1.5-2 2 4Zm-1-8.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"/>
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 3v4a1 1 0 0 1-1 1H5m14-4v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1ZM8 18h8l-2-4-1.5 2-2-4L8 18Zm7-8.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="inline-flex rounded-md shadow-xs" role="group">
+                <button type="button" {{ stimulus_action('markdown-editor', 'codeBlockJs') }} class="px-2 py-1 font-medium text-gray-900 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    JS
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'codeBlockPhp') }} class="px-2 py-1 font-medium text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    PHP
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'codeBlockCss') }} class="px-2 py-1 font-medium text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    CSS
+                </button>
+                <button type="button" {{ stimulus_action('markdown-editor', 'codeBlockSql') }} class="px-2 py-1  font-medium text-gray-900 bg-white border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-yellow-500 focus:z-10 focus:ring-2 focus:ring-yellow-500 focus:text-yellow-500 dark:bg-gray-800 dark:border-gray-500 dark:text-white dark:hover:text-white dark:hover:bg-gray-500 dark:focus:ring-yellow-400 dark:focus:text-white">
+                    SQL
+                </button>
+            </div>
+        </div>
+        <div {{ stimulus_target('markdown-editor', 'editorContainer') }}>
+            {{ form_widget(form, {'attr': {'class': 'form-control', 'data-markdown-editor-target': 'editor', 'data-action': 'input->markdown-editor#render'}}) }}
+        </div>
+        <div {{ stimulus_target('markdown-editor', 'previewContainer') }} class="hidden md:block">
+            <div class="markdown-preview" {{ stimulus_target('markdown-editor', 'preview') }}></div>
+        </div>
+    </div>
+{% endblock %}

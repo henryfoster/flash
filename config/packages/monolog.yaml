@@ -1,0 +1,80 @@
+monolog:
+    channels:
+        - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+
+when@dev:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: "%kernel.logs_dir%/%kernel.environment%.log"
+                level: debug
+                channels: ["!event"]
+            finger:
+                type: fingers_crossed
+                level: debug
+                channels: [ "!event", "!deprecation", "!doctrine" ]
+                handler: es
+                action_level: debug
+#                buffer_size: 50
+            es:
+                type: service
+                id: Symfony\Bridge\Monolog\Handler\ElasticsearchLogstashHandler
+            # uncomment to get logging in your browser
+            # you may have to allow bigger header sizes in your Web server configuration
+            #firephp:
+            #    type: firephp
+            #    level: info
+            #chromephp:
+            #    type: chromephp
+            #    level: info
+            console:
+                type: console
+                process_psr_3_messages: false
+                channels: ["!event", "!doctrine", "!console"]
+
+when@test:
+    monolog:
+        handlers:
+            main:
+                type: fingers_crossed
+                action_level: error
+                handler: nested
+                excluded_http_codes: [404, 405]
+                channels: ["!event"]
+            nested:
+                type: stream
+                path: "%kernel.logs_dir%/%kernel.environment%.log"
+                level: debug
+
+when@prod:
+    monolog:
+        handlers:
+            main:
+                type: fingers_crossed
+                action_level: debug
+                handler: grouped_handler
+                excluded_http_codes: [404, 405]
+                channels: [ "!event", "!deprecation", "!doctrine" ]
+                buffer_size: 50
+            grouped_handler:
+                type: group
+                members: [nested, es_nested]
+            es_nested:
+                type: service
+                level: debug
+                id: Symfony\Bridge\Monolog\Handler\ElasticsearchLogstashHandler
+            nested:
+                type: stream
+                path: php://stderr
+                level: debug
+                formatter: monolog.formatter.json
+            console:
+                type: console
+                process_psr_3_messages: false
+                channels: ["!event", "!doctrine"]
+            deprecation:
+                type: stream
+                channels: [deprecation]
+                path: php://stderr
+                formatter: monolog.formatter.json

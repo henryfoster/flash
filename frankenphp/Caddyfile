@@ -1,0 +1,57 @@
+{
+	{$CADDY_GLOBAL_OPTIONS}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$SERVER_NAME:localhost} {
+	log {
+		{$CADDY_SERVER_LOG_OPTIONS}
+		# Redact the authorization query parameter that can be set by Mercure
+		format filter {
+			request>uri query {
+				replace authorization REDACTED
+			}
+		}
+	}
+
+	root /app/public
+	encode zstd br gzip
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	# Disable Topics tracking if not enabled explicitly: https://github.com/jkarlin/topics
+	header ?Permissions-Policy "browsing-topics=()"
+
+    handle /kibana* {
+        reverse_proxy kibana:5601 {
+            #            header_up X-Forwarded-Proto {scheme}
+            #            header_up X-Forwarded-Host {host}
+            #            header_up X-Forwarded-For {remote}
+            #            header_up Host {host}
+            header_up Host {host}
+            # Preserve original path when proxying
+            header_up X-Forwarded-Uri {uri}
+            # Ensure cookies are handled properly
+            header_up Cookie {http.request.header.Cookie}
+        }
+    }
+
+	@phpRoute {
+		not path /.well-known/mercure*
+		not file {path}
+        not path /kibana*
+	}
+	rewrite @phpRoute index.php
+
+	@frontController path index.php
+	php @frontController
+
+	file_server {
+		hide *.php
+	}
+}

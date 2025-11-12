@@ -1,0 +1,4 @@
+bentools_webpush:
+    settings:
+        public_key: '%env(WEB_PUSH_PUBLIC)%'
+        private_key: '%env(WEB_PUSH_PRIVATE)%' 

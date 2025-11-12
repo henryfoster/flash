@@ -1,0 +1,207 @@
+{% extends 'authenticated.html.twig' %}
+{% block title %}Keep going!{% endblock %}
+{% block main %}
+<div class="max-w-4xl mx-auto lg:px-8 overflow-x-hidden">
+    {# progress-bar #}
+    <div class="mb-6 sm:mb-10 py-4">
+        <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700 mb-2">
+            <div class="bg-yellow-500 h-3 rounded-full transition-all duration-300" style="width: {{ remaining == 0 ? 100 : ((startCount - remaining) * 100 / startCount) }}%;"></div>
+        </div>
+        <div class="text-center">
+            <span class="text-gray-700 dark:text-gray-300 text-sm font-medium">{{ card.deck.name }} • {{ remaining }}/{{ startCount }} cards remaining</span>
+        </div>
+    </div>
+
+    {# Card Container - Stimulus controller manages front/back visibility #}
+    <div class="flex flex-col items-center py-4" data-controller="reveal-card">
+        <div class="w-full max-w-2xl mx-auto">
+            {# Front Side - Question card (visible by default, hidden when answer is shown) #}
+            <div class="" data-reveal-card-target="front">
+                <div class="card flex flex-col p-4 sm:p-6">
+                    <div class="flex justify-between items-start mb-4 flex-wrap gap-2">
+                        <div class="text-gray-500 dark:text-gray-400 font-medium text-sm flex-1 min-w-0">
+                            <span>Question</span>
+                            {% if card.sm2State.previousReviewDate %}
+                                <span class="hidden sm:inline"> - last reviewed {{ card.sm2State.previousReviewDate|ago }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex gap-1 flex-shrink-0">
+                            <button data-action="click->reveal-card#toggleCard" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors" title="Show answer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                            <div data-action="click->reveal-card#preventReveal">
+                                {% include 'card/_starCardButton.html.twig' %}
+                            </div>
+                            <div data-action="click->reveal-card#preventReveal">
+                                {% include 'card/_archiveCardButton.html.twig' %}
+                            </div>
+                            <a href="{{ path('app_card_edit', { deck: card.deck.id, card: card.id }) }}" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z"></path>
+                                </svg>
+                            </a>
+                            {% if card.hint is not empty %}
+                                <button data-action="click->reveal-card#revealHint" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors" title="Show hint">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.529 9.988a2.502 2.502 0 1 1 5 .191A2.441 2.441 0 0 1 12 12.582V14m-.01 3.008H12M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+                                    </svg>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="py-8">
+                        <div data-controller="markdown-render">
+                            <div class="text-lg sm:text-xl" data-markdown-render-target="content">{{ card.frontContent }}</div>
+                        </div>
+                    </div>
+                    <button data-action="click->reveal-card#toggleCard" class="mt-4 btn-primary mx-auto hidden sm:flex">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 616 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                        Reveal Answer
+                    </button>
+                </div>
+
+                {# Hint Card - below question (hidden by default, toggled by hint button) #}
+                {% if card.hint is not empty %}
+                <div class="hidden mt-6 card p-4 sm:p-6" data-reveal-card-target="hint">
+                    <div class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Hint</div>
+                    <div data-controller="markdown-render">
+                        <div class="text-gray-700 dark:text-gray-300 max-h-60 overflow-y-auto" data-markdown-render-target="content">{{ card.hint }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {# Back Side - Answer card (hidden by default, shown when reveal button is clicked) #}
+            <div class="hidden" data-reveal-card-target="back">
+                <div class="card flex flex-col p-4 sm:p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="text-gray-500 dark:text-gray-400 font-medium text-sm">Answer</div>
+                        <div class="flex gap-1">
+                            <button data-action="click->reveal-card#toggleCard" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors hidden sm:block" title="Back to question">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                            </button>
+                            {% if card.example is not empty %}
+                                <button data-action="click->reveal-card#revealExample" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors" title="Show example">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div data-controller="markdown-render">
+                            <div class="markdown-render text-base sm:text-lg" data-markdown-render-target="content">{{ card.backContent }}</div>
+                        </div>
+                    </div>
+                    {# Desktop rating buttons - inside card (shown when answer is revealed) #}
+                    <div class="hidden sm:block mt-4">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center mb-3">How well did you remember?</p>
+                        <div class="" data-reveal-card-target="rating">
+                            <form method="post" action="{{ path('app_learn_rate', { 'algorithm': algorithm }) }}" class="flex flex-row gap-2">
+                                <button class="flex-1 px-3 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::AGAIN').value }}">
+                                    <span class="font-semibold block text-sm">Again</span>
+                                </button>
+                                <button class="flex-1 px-3 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::HARD').value }}">
+                                    <span class="font-semibold block text-sm">Hard</span>
+                                </button>
+                                <button class="flex-1 px-3 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::GOOD').value }}">
+                                    <span class="font-semibold block text-sm">Good</span>
+                                </button>
+                                <button class="flex-1 px-3 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::EASY').value }}">
+                                    <span class="font-semibold block text-sm">Easy</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                {# Example Card - below answer (hidden by default, toggled by example button) #}
+                {% if card.example is not empty %}
+                <div class="hidden mt-6 card p-4 sm:p-6" data-reveal-card-target="example">
+                    <div class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Example/Explanation</div>
+                    <div data-controller="markdown-render">
+                        <div class="text-gray-700 dark:text-gray-300 max-h-60 overflow-y-auto" data-markdown-render-target="content">{{ card.example }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Mobile Flip Button - shown on question side only, positioned for thumb access #}
+        <div class="sm:hidden w-full max-w-2xl" data-reveal-card-target="mobileButton">
+            <div class="h-64"></div>
+            <button data-action="click->reveal-card#toggleCard" class="w-full btn-primary py-4 text-lg font-semibold">
+                <span class="show-answer">
+                    <svg class="w-6 h-6 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                    Reveal Answer
+                </span>
+                <span class="show-question hidden">
+                    <svg class="w-6 h-6 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Back to Question
+                </span>
+            </button>
+        </div>
+
+        {# Mobile rating buttons - shown when answer is revealed #}
+        <div class="sm:hidden w-full max-w-2xl mt-6">
+            <div class="hidden" data-reveal-card-target="rating">
+                <p class="text-sm text-gray-500 dark:text-gray-400 text-center mb-4">How well did you remember?</p>
+                <form method="post" action="{{ path('app_learn_rate', { 'algorithm': algorithm }) }}" class="flex flex-col gap-3">
+                    <button class="w-full px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::AGAIN').value }}">
+                        <span class="font-semibold block">Again</span>
+                        <span class="text-xs opacity-75">1 min</span>
+                    </button>
+                    <button class="w-full px-4 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::HARD').value }}">
+                        <span class="font-semibold block">Hard</span>
+                        <span class="text-xs opacity-75">6 min</span>
+                    </button>
+                    <button class="w-full px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::GOOD').value }}">
+                        <span class="font-semibold block">Good</span>
+                        <span class="text-xs opacity-75">10 min</span>
+                    </button>
+                    <button class="w-full px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors text-center" type="submit" name="rating" value="{{ constant('App\\Model\\Enum\\SpacedRepetitionRating::EASY').value }}">
+                        <span class="font-semibold block">Easy</span>
+                        <span class="text-xs opacity-75">4 days</span>
+                    </button>
+                </form>
+
+                {# Mobile "Back to Question" button - shown below rating buttons on answer side #}
+                <div class="mt-6">
+                    <button data-action="click->reveal-card#toggleCard" class="w-full btn-secondary py-3 text-lg font-medium">
+                        <span class="show-question">
+                            <svg class="w-6 h-6 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            Back to Question
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    {# Keyboard Shortcuts Info - Desktop only #}
+    <div class="hidden sm:block text-center mt-8 mb-4">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">Space</kbd>
+            to flip card
+        </p>
+    </div>
+
+</div>
+{% endblock %}

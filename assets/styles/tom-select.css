@@ -1,0 +1,13 @@
+/*
+  Use the following to reproduce a Tailwind UI Select field with Tom Select
+
+*/
+.ts-control {
+    @apply !border-0 !bg-transparent !rounded-lg !p-2.5;
+}
+
+.ts-wrapper {
+    @apply !p-0;
+}
+
+

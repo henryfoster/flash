@@ -1,0 +1,39 @@
+{% extends 'authenticated.html.twig' %}
+{% block title %}Start your session!{% endblock %}
+{% block main %}
+<div class="flex-column">
+    <div class="flex flex-col md:flex-row md:justify-between mb-5 gap-4">
+        <div>
+            <h2 class="text-3xl">Start Learning Session</h2>
+            <p class="text-gray-700">
+                {% if constant('App\\Service\\Learning\\LearningAlgorithm\\SM2Algorithm::MODE') == algorithm %}
+                    SM2 (long term learning mode)
+                {% else %}
+                    Power Mode (short term learning mode)
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="card p-5 md:max-w-[50rem] mx-auto">
+        {{ form_start(form) }}
+        {{ form_row(form.decks) }}
+        {{ form_row(form.cardCount) }}
+        {{ form_row(form.star) }}
+        <div class="flex justify-center mt-10">
+            <button class="btn-primary" type="submit">Start Learning</button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+    {% if cardCount > 0 %}
+        <div class="card my-5 p-5 md:max-w-[50rem] mx-auto" data-controller="celebrate">
+            <h2 class="text-2xl text-gray-700">
+                Last Result
+            </h2>
+            <p class="text-gray-700">You studied {{ cardCount - remainingCards }} / {{ cardCount }} cards in your last session! 🤓</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
