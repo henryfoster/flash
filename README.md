@@ -1,4 +1,4 @@
-![Code Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/henryfoster/3805c047990ee78f9f44ce009e6c142d/raw/coverage.json)
+![Code Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/henryfoster/7cb88f36651c4e8267bcc5ebc0b4f71c/raw/coverage.json)
 
 # Flash - Intelligent Spaced Repetition Learning Platform
 Flash is a fast and straight forward to use flash card learning app using the SM2 Spaced repetition algorithm 
